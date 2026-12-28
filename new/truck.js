@@ -68,21 +68,20 @@ function scene(){
  const M={},mat=h=>M[h]||(M[h]=new T.MeshStandardMaterial({color:new T.Color(h).convertSRGBToLinear(),roughness:.8}));
  const bx=(g,l,h,w,x,y,z,col)=>{const m=new T.Mesh(new T.BoxGeometry(l,h,w),typeof col=='object'?col:mat(col));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
  const cy=(g,r,h,x,y,z,col,ax)=>{const m=new T.Mesh(new T.CylinderGeometry(r,r,h,28),mat(col));m.position.set(x,y,z);if(ax=='z')m.rotation.x=Math.PI/2;if(ax=='x')m.rotation.z=Math.PI/2;m.castShadow=m.receiveShadow=true;g.add(m);return m};
- const pad=new T.Mesh(new T.CylinderGeometry(5,5,.12,72),mat(0x61c4bb));pad.position.set(1.25,-1.02,0);pad.receiveShadow=true;S.add(pad);
- const F=1.5,tr=new T.Group();S.add(tr);const w0=0xf7f9fc,nv=0x26346d;
+ const pad=new T.Mesh(new T.CylinderGeometry(4.5,4.5,.12,72),mat(0x61c4bb));pad.position.set(1.9,-1.02,0);pad.receiveShadow=true;S.add(pad);
+ const F=0,tr=new T.Group();S.add(tr);const w0=0xf7f9fc,nv=0x26346d;
  // body: interior runs x 0..L, z -W/2..W/2, floor at y 0
  bx(tr,L+.1,.1,W+.1,L/2,-.05,0,0x8b8f99);bx(tr,.06,H,W+.1,-.03,H/2,0,w0);bx(tr,L,H,.05,L/2,H/2,-W/2-.03,0xe6ebf4);
  for(const x of[.6,1.8,3,4.2])bx(tr,.05,H,.03,x,H/2,-W/2+.012,0xc9d1e0);bx(tr,L,.05,.03,L/2,1.15,-W/2+.012,0x4a5168);
  for(const z of[-W/2-.02,W/2+.02])bx(tr,L+.1,.09,.09,L/2,H+.03,z,w0).castShadow=false;bx(tr,.1,H,.1,L,H/2,-W/2,w0);bx(tr,.1,H,.1,L,H/2,W/2+.02,w0).castShadow=false;bx(tr,.1,.1,W,L,H+.03,0,w0);
- const glass=new T.Mesh(new T.BoxGeometry(L,H,.02),new T.MeshStandardMaterial({color:0xbfe6f5,transparent:true,opacity:.1,depthWrite:false}));glass.position.set(L/2,H/2,W/2+.03);tr.add(glass);
+ const glass=new T.Mesh(new T.BoxGeometry(L,H,.02),new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35,transparent:true,opacity:.36,depthWrite:false}));glass.position.set(L/2,H/2,W/2+.03);glass.renderOrder=2;tr.add(glass);
  const sign=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'),w,h);const t=new T.CanvasTexture(k);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
  const face='Outfit, "Arial Black", sans-serif';
- const skirt=sign(2688,172,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#26346d';x.font='700 124px '+face;x.textBaseline='middle';x.fillText('DOVY REMOVALS',50,h/2+6);x.textAlign='right';x.fillStyle='#e8590c';x.fillText('0404 363 841',w-50,h/2+6)});
+ const skirt=sign(2048,172,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#26346d';x.font='700 124px '+face;x.textBaseline='middle';x.fillText('DOVY REMOVALS',50,h/2+6);x.textAlign='right';x.fillStyle='#e8590c';x.fillText('0404 363 841',w-50,h/2+6)});
  const sk=new T.Mesh(new T.PlaneGeometry(L+.1+F,.41),new T.MeshBasicMaterial({map:skirt}));sk.position.set(L/2-F/2,-.27,W/2+.08);tr.add(sk);bx(tr,L+.1+F,.41,.06,L/2-F/2,-.27,W/2+.04,w0);
  const wall=new T.Mesh(new T.PlaneGeometry(L,H),new T.MeshBasicMaterial({transparent:true,opacity:0,map:sign(1536,688,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const q=620*pic.width/pic.height;x.drawImage(pic,(w-q)/2,34,q,620)})}));wall.position.set(L/2,H/2,W/2+.09);wall.visible=false;tr.add(wall);
- // closed front section that always shows the logo
- bx(tr,F-.06,H+.08,W+.1,-F/2-.03,H/2+.04,0,w0);bx(tr,F-.06,.05,W+.1,-F/2-.03,-.025,0,0x8b8f99);
- const lt=new T.Texture(pic);lt.encoding=T.sRGBEncoding;lt.anisotropy=8;lt.needsUpdate=true;const mark=new T.Mesh(new T.PlaneGeometry(1.36,1.36/(pic.width/pic.height)),new T.MeshBasicMaterial({map:lt,transparent:true}));mark.position.set(-F/2-.03,1.13,W/2+.065);tr.add(mark);
+ // see-through logo on the open side: the load stays visible behind it
+ const lt=new T.Texture(pic);lt.encoding=T.sRGBEncoding;lt.anisotropy=8;lt.needsUpdate=true;const lh=1.95,mark=new T.Mesh(new T.PlaneGeometry(lh*pic.width/pic.height,lh),new T.MeshBasicMaterial({map:lt,transparent:true,opacity:.8,depthWrite:false}));mark.position.set(L/2,H/2,W/2+.06);mark.renderOrder=3;tr.add(mark);
  const cb0=new T.Group();cb0.position.x=-F;tr.add(cb0);
  // cab
  const cs=new T.Shape();cs.moveTo(-.12,-.55);cs.lineTo(-.12,1.5);cs.quadraticCurveTo(-.15,1.62,-.32,1.62);cs.lineTo(-1.12,1.6);cs.quadraticCurveTo(-1.3,1.56,-1.38,1.35);cs.lineTo(-1.68,.45);cs.lineTo(-1.74,-.5);cs.lineTo(-1.66,-.62);cs.lineTo(-.12,-.62);
@@ -119,7 +118,7 @@ function scene(){
  bike(g){for(const x of[-.52,.52]){const t=new T.Mesh(new T.TorusGeometry(.31,.028,8,32),mat(0x20242e));t.position.set(x,.34,0);t.castShadow=true;g.add(t)}const bar=(a,b,q,d,col=0xe8590c)=>{const m=cy(g,.022,Math.hypot(q-a,d-b),(a+q)/2,(b+d)/2,0,col);m.rotation.z=Math.atan2(a-q,d-b)};bar(-.52,.34,-.18,.74);bar(-.52,.34,-.05,.34);bar(-.05,.34,-.2,.8);bar(-.05,.34,.38,.74);bar(-.18,.74,.38,.74);bar(.52,.34,.36,.92);bx(g,.24,.05,.1,-.2,.84,0,0x20242e);bx(g,.05,.04,.28,.36,.94,0,0x20242e)},
  plant(g){cy(g,.18,.32,0,.16,0,0xc56a43);for(let i=0;i<9;i++){const m=new T.Mesh(new T.SphereGeometry(.15,10,8),mat(i%2?0x3f8f52:0x57a967));m.scale.set(.55,1.5,.55);const a=i*2.4;m.position.set(Math.cos(a)*.1,.52+i*.045,Math.sin(a)*.1);m.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);m.castShadow=true;g.add(m)}}};
  const live={};let yaw=.62,pitch=.34,ty=yaw,tp=pitch,run=0,vis=true,go=0,cb=null,first=true;
- const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?15.6:13.6):a<1.25?18.4:a<1.6?16.4:15.4;cam.position.set(1.15+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.15,innerWidth>1080?1.55:-.35,0)};
+ const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?14.2:12.6):a<1.25?17.5:a<1.6?15.6:14.6;cam.position.set(1.75+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.75,innerWidth>1080?1.55:-.35,0)};
  const kick=()=>{if(!run&&vis){last=performance.now();run=requestAnimationFrame(tick)}};let last=0;
  function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;let busy=false;
   yaw+=(ty-yaw)*Math.min(1,dt*10);pitch+=(tp-pitch)*Math.min(1,dt*10);if(Math.abs(ty-yaw)+Math.abs(tp-pitch)>.001)busy=true;
