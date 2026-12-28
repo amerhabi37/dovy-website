@@ -114,7 +114,7 @@ function scene(){
  bike(g){for(const x of[-.52,.52]){const t=new T.Mesh(new T.TorusGeometry(.31,.028,8,32),mat(0x20242e));t.position.set(x,.34,0);t.castShadow=true;g.add(t)}const bar=(a,b,q,d,col=0xe8590c)=>{const m=cy(g,.022,Math.hypot(q-a,d-b),(a+q)/2,(b+d)/2,0,col);m.rotation.z=Math.atan2(a-q,d-b)};bar(-.52,.34,-.18,.74);bar(-.52,.34,-.05,.34);bar(-.05,.34,-.2,.8);bar(-.05,.34,.38,.74);bar(-.18,.74,.38,.74);bar(.52,.34,.36,.92);bx(g,.24,.05,.1,-.2,.84,0,0x20242e);bx(g,.05,.04,.28,.36,.94,0,0x20242e)},
  plant(g){cy(g,.18,.32,0,.16,0,0xc56a43);for(let i=0;i<9;i++){const m=new T.Mesh(new T.SphereGeometry(.15,10,8),mat(i%2?0x3f8f52:0x57a967));m.scale.set(.55,1.5,.55);const a=i*2.4;m.position.set(Math.cos(a)*.1,.52+i*.045,Math.sin(a)*.1);m.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);m.castShadow=true;g.add(m)}}};
  const live={};let yaw=.62,pitch=.34,ty=yaw,tp=pitch,run=0,vis=true,go=0,cb=null,first=true;
- const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?14.2:12.6):a<1.25?17.5:a<1.6?15.6:14.6;cam.position.set(1.75+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.75,innerWidth>1080?1.55:.5,0)};
+ const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?14.2:12.6):a<1.25?17.5:a<1.6?15.6:14.6;cam.position.set(1.75+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.75,innerWidth>1080?1.55:-.35,0)};
  const kick=()=>{if(!run&&vis){last=performance.now();run=requestAnimationFrame(tick)}};let last=0;
  function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;let busy=false;
   yaw+=(ty-yaw)*Math.min(1,dt*10);pitch+=(tp-pitch)*Math.min(1,dt*10);if(Math.abs(ty-yaw)+Math.abs(tp-pitch)>.001)busy=true;
