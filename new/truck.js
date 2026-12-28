@@ -89,7 +89,7 @@ function scene(){
  const glass=new T.Mesh(new T.BoxGeometry(L,H,.02),new T.MeshStandardMaterial({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35,transparent:true,opacity:.36,depthWrite:false}));glass.position.set(L/2,H/2,W/2+.03);glass.renderOrder=2;tr.add(glass);
  const sign=(w,h,f)=>{const k=document.createElement('canvas');k.width=w;k.height=h;f(k.getContext('2d'),w,h);const t=new T.CanvasTexture(k);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
  const face='Outfit, "Arial Black", sans-serif';
- const skirt=sign(2048,172,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#26346d';x.font='700 124px '+face;x.textBaseline='middle';x.fillText('DOVY REMOVALS',50,h/2+6);x.textAlign='right';x.fillStyle='#e8590c';x.fillText('0404 363 841',w-50,h/2+6)});
+ const skirt=sign(2048,172,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#e8590c';x.font='700 128px '+face;x.textBaseline='middle';x.textAlign='center';x.fillText('0404 363 841',w/2,h/2+6)});
  const sk=new T.Mesh(new T.PlaneGeometry(L+.1+F,.41),new T.MeshBasicMaterial({map:skirt}));sk.position.set(L/2-F/2,-.27,W/2+.08);tr.add(sk);bx(tr,L+.1+F,.41,.06,L/2-F/2,-.27,W/2+.04,w0);
  const wall=new T.Mesh(new T.PlaneGeometry(L,H),new T.MeshBasicMaterial({transparent:true,opacity:0,map:sign(1536,688,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const q=620*pic.width/pic.height;x.drawImage(pic,(w-q)/2,34,q,620)})}));wall.position.set(L/2,H/2,W/2+.09);wall.visible=false;tr.add(wall);
  // see-through logo on the open side: the load stays visible behind it
