@@ -28,7 +28,8 @@ function pack(){
  const li=k=>{const z=k.split('#')[0];return LIGHT.includes(z)||(I[z][4]=='Your own'&&I[z][1]*I[z][2]*I[z][3]<.15)?1:0},by=[t=>t[2]*t[1],t=>t[2]*10+t[1],t=>t[1]*t[3],t=>t[1]*t[2]*t[3],t=>t[1]];let win=null;
  for(const f of by){const l=[...list].sort((a,b)=>li(a)-li(b)||f(s(b))-f(s(a)));const r=fill(l,s);if(!win||r.over<win.over)win=r;if(!win.over)break}
  return win}
-function fill(list,s){
+const MIN=.2,seen=t=>[t[0],Math.max(t[1],MIN),Math.max(t[2],MIN*.8),Math.max(t[3],MIN),t[4],t[5]];
+function fill(list,s0){const s=k=>{const t=s0(k);return t[4]=='Your own'?seen(t):t};
  const put=[],pts=[[0,0,0]],E=1e-4,out={};let over=0;
  for(const id of list){const t=s(id),kd=id.split('#')[0],mine=t[4]=='Your own',light=LIGHT.includes(kd)||['kayak','ladder','surf','bike'].includes(kd)||(mine&&t[1]*t[2]*t[3]<.15),flat=FLAT.includes(kd)||mine;let best=null;
   pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2]);
@@ -45,25 +46,30 @@ function fill(list,s){
 
 function draw(){
  const v=vol(),n=num(),r=pack(),pc=Math.min(100,Math.round(v/CAP*100));
- $('count').textContent=n+(n==1?' item':' items');$('vol').textContent=v.toFixed(1)+' m³';$('fill').style.width=pc+'%';
- $('fit').textContent=!n?'Your truck is empty. Tap an item to start loading.':r.over?`${r.over} ${r.over==1?'item does':'items do'}n't fit in this truck. You may need a larger one or a second trip.`:`Everything fits, using about ${pc}% of the space.`;
+ $('count').textContent=n+(n==1?' item':' items');$('vol').textContent=n&&v<.1?'under 0.1 m³':v.toFixed(1)+' m³';$('fill').style.width=pc+'%';
+ $('fit').textContent=!n?'Your truck is empty. Tap an item to start loading.':r.over?`${r.over} ${r.over==1?'item does':'items do'}n't fit in this truck. You may need a larger one or a second trip.`:`Everything fits, using ${pc<1?'less than 1':'about '+pc}% of the space.`;
  $('eg').hidden=own||!n;$('undo').disabled=!hist.length;$('clear').disabled=!n;$('go').disabled=!n;
- document.querySelectorAll('[data-k]').forEach(b=>{const q=c[b.dataset.k]||0;b.querySelector('output').textContent=q;b.querySelector('[data-d="-1"]').disabled=!q;b.classList.toggle('has',!!q)});
+ document.querySelectorAll('[data-k]').forEach(b=>{const q=c[b.dataset.k]||0;b.querySelector('.qn').value=q;b.querySelector('[data-d="-1"]').disabled=!q;b.classList.toggle('has',!!q)});
  if(own)Dovy.set({items:c,volume:+v.toFixed(1),custom:own_,names:Object.fromEntries(Object.keys(c).map(k=>[k,I[k][0]]))});
  if(view)view.sync(r.out)}
 const snap=()=>{hist.push(JSON.stringify(c));if(hist.length>60)hist.shift();own=true};
-const add=(k,d)=>{const q=Math.max(0,Math.min(40,(c[k]||0)+d));if(q==(c[k]||0))return;snap();if(q)c[k]=q;else delete c[k];draw()};
+const put=(k,n)=>{const q=Math.max(0,Math.min(99,Math.round(n)||0));if(q==(c[k]||0))return draw();snap();if(q)c[k]=q;else delete c[k];draw()},add=(k,d)=>put(k,(c[k]||0)+d);
 
 const ALSO={sofa:'couch lounge settee',sofa2:'couch lounge settee',corner:'couch sofa l-shape',otto:'footstool pouf',tvu:'entertainment',books:'bookshelf shelves',robe:'closet cupboard',robe3:'closet cupboard',drawers:'dresser',vanity:'makeup',fridge:'refrigerator',fridge2:'refrigerator',buffet:'buffet credenza hutch',art:'painting frame canvas',ochair:'computer chair',mon:'pc screen laptop',copier:'printer',shelf:'shelves rack',tread:'gym running',xbike:'gym spin',wbench:'gym',bbq:'bbq grill',plant:'tree flowers',case:'luggage bag',box:'carton medium',tools:'shovel rake',toolb:'toolbox',pram:'stroller',rug:'carpet',cot:'crib baby',lamp:'light',vase:'sculpture ornament',matt:'mattress',motor:'motorcycle scooter',pong:'ping pong',pool:'billiards snooker',keyb:'piano',barf:'mini fridge',tub:'container storage'};
 const groups=[...new Set(Object.values(I).map(x=>x[4]).filter(x=>x!='Your own')),'Your own'];
 $('tabs').innerHTML=groups.map((g,i)=>`<button data-g="${g}" aria-pressed="${!i}">${g}</button>`).join('');
 const esc=t=>t.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt()+';');
-const row=([k,x])=>`<div class="it" data-k="${k}"><button class="nm" data-d="1">${esc(x[0])}</button><span><button data-d="-1" aria-label="Remove one ${esc(x[0].toLowerCase())}">−</button><output>0</output><button data-d="1" aria-label="Add one ${esc(x[0].toLowerCase())}">+</button></span></div>`;
-const form=n=>`<form id="mine"><b>Add anything else</b><label class="wide">What is it?<input name="n" required maxlength="40" value="${esc(n||'')}" placeholder="For example, rocking horse"></label><label>Length (cm)<input name="l" type="number" inputmode="numeric" min="5" max="600" required></label><label>Width (cm)<input name="w" type="number" inputmode="numeric" min="5" max="400" required></label><label>Height (cm)<input name="h" type="number" inputmode="numeric" min="5" max="300" required></label><button class="b n">Put it in the truck</button></form>`;
+const row=([k,x])=>`<div class="it" data-k="${k}"><button class="nm" data-d="1">${esc(x[0])}</button><span><button data-d="-1" aria-label="Remove one ${esc(x[0].toLowerCase())}">−</button><input class="qn" type="number" inputmode="numeric" min="0" max="99" value="0" aria-label="How many: ${esc(x[0].toLowerCase())}"><button data-d="1" aria-label="Add one ${esc(x[0].toLowerCase())}">+</button></span></div>`;
+const form=n=>`<form id="mine"><label class="wide">What is it?<input name="n" required maxlength="40" value="${esc(n||'')}" placeholder="For example, rocking horse"></label><label>Length (cm)<input name="l" type="number" inputmode="numeric" min="1" max="600" required></label><label>Width (cm)<input name="w" type="number" inputmode="numeric" min="1" max="400" required></label><label>Height (cm)<input name="h" type="number" inputmode="numeric" min="1" max="300" required></label><div class="many"><label for="qty">How many?</label><span><button type="button" data-q="-1" aria-label="One fewer">−</button><input id="qty" name="q" type="number" inputmode="numeric" min="1" max="99" value="1" required><button type="button" data-q="1" aria-label="One more">+</button></span><span class="fast">${[2,5,10].map(x=>`<button type="button" data-v="${x}">${x}</button>`).join('')}</span></div><button class="b n" id="putin">Put it in the truck</button></form>`;
+const say=()=>{const q=$('qty');if(q){const n=Math.max(1,Math.min(99,+q.value||1));$('putin').textContent=n>1?`Put ${n} in the truck`:'Put it in the truck'}};
 let tab='';const show=g=>{tab=g;document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g==g));$('find').value='';
- const l=Object.entries(I).filter(x=>x[1][4]==g);$('items').innerHTML=(g=='Your own'?form():'')+l.map(row).join('');$('items').scrollTop=0;draw()};
+ const l=Object.entries(I).filter(x=>x[1][4]==g);$('items').innerHTML=l.map(row).join('')+(g=='Your own'?form():'');$('items').scrollTop=0;draw()};
 $('find').oninput=()=>{const q=$('find').value.trim().toLowerCase();if(!q)return show(tab);const l=Object.entries(I).filter(x=>x[1][0].toLowerCase().includes(q)||(ALSO[x[0]]||'').includes(q));document.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',false));$('items').innerHTML=l.length?l.map(row).join(''):form($('find').value.trim());draw()};
-$('items').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),x={id:'own'+Date.now().toString(36),n:f.get('n').trim(),l:f.get('l')/100,w:f.get('w')/100,h:f.get('h')/100};if(!x.n)return;own_.push(x);reg(x);add(x.id,1);show('Your own')};
+$('items').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),x={id:'own'+Date.now().toString(36),n:f.get('n').trim(),l:f.get('l')/100,w:f.get('w')/100,h:f.get('h')/100},q=Math.max(1,+f.get('q')||1);if(!x.n)return;const same=own_.find(o=>o.n.toLowerCase()==x.n.toLowerCase()&&o.l==x.l&&o.w==x.w&&o.h==x.h);if(!same){own_.push(x);reg(x)}add((same||x).id,q);show('Your own')};
+$('items').addEventListener('change',e=>{if(e.target.matches('.qn'))put(e.target.closest('[data-k]').dataset.k,+e.target.value)});
+$('items').addEventListener('focusin',e=>{if(e.target.matches('.qn,#qty'))e.target.select()});
+$('items').addEventListener('input',e=>{if(e.target.id=='qty')say()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-q],[data-v]');if(!b)return;const q=$('qty');q.value=b.dataset.v||Math.max(1,Math.min(99,(+q.value||1)+ +b.dataset.q));say()});
 $('tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(b)show(b.dataset.g)};
 $('items').onclick=e=>{const b=e.target.closest('[data-d]');if(b)add(b.closest('[data-k]').dataset.k,+b.dataset.d)};
 $('presets').innerHTML=Object.keys(P).map(p=>`<button data-p="${p}">${p}</button>`).join('');
@@ -106,7 +112,7 @@ function scene(){
  bx(tr,.85,.05,W,L+.5,-.03,0,0x4b5160);for(const z of[-.9,.9])bx(tr,.06,.16,.2,L+.07,-.25,z,0xd22f27);
  // items
  const legs=(g,l,w,h,t,col)=>{for(const x of[-1,1])for(const z of[-1,1])bx(g,t,h,t,x*(l/2-t/2),h/2,z*(w/2-t/2),col)};
- const make={
+ const OWN={},make={
  queen(g,l,h,w){bx(g,l,h,.26,0,h/2,-w/2+.13,0xf1ece2);for(const y of[.3,.75,1.2])bx(g,l+.002,.02,.264,0,y,-w/2+.13,0xcfc6b5);bx(g,l*.8,1.05,.09,0,.525,w/2-.08,0x9a6a42);bx(g,.06,h+.003,.27,-.4,h/2,-w/2+.13,0x2f7fb8)},
  single(g,l,h,w){bx(g,l,h,.22,0,h/2,-w/2+.11,0xe9eef7);bx(g,l*.95,.85,.08,0,.425,w/2-.08,0xb98955);bx(g,.06,h+.003,.23,.3,h/2,-w/2+.11,0xe8590c)},
  robe(g,l,h,w){bx(g,l,h,w-.04,0,h/2,-.02,0xc99a64);for(const s of[-1,1]){bx(g,l/2-.03,h-.12,.03,s*l/4,h/2+.02,w/2-.02,0xd8ad79);bx(g,.03,.3,.03,s*.07,h/2,w/2+.005,0x4b3a28)}},
@@ -201,17 +207,18 @@ function scene(){
  bag(g,l,h,w){const m=new T.Mesh(new T.SphereGeometry(.5,20,14),mat(0x394057));m.scale.set(l,h*.86,w);m.position.y=h*.43;m.castShadow=true;g.add(m);make.cone(g,.09,.04,.12,0,h-.06,0,0x4a5480)},
  crate(g,l,h,w){bx(g,l-.04,h-.04,w-.04,0,h/2,0,0xd9b27c);for(const x of[-1,1])for(const z of[-1,1])bx(g,.06,h,.06,x*(l/2-.03),h/2,z*(w/2-.03),0xa8774a);for(const y of[.03,h-.03])for(const z of[-1,1])bx(g,l,.06,.05,0,y,z*(w/2-.025),0xa8774a);bx(g,.18,.18,.01,0,h/2,w/2-.012,0xd2392e)},
  vase(g,l,h){make.cone(g,.17,.1,.36,0,.2,0,0x3f7fb0);make.cone(g,.07,.17,.2,0,.48,0,0x3f7fb0);cy(g,.06,.12,0,.63,0,0x3f7fb0);make.cone(g,.1,.06,.06,0,.72,0,0x5a9aca);cy(g,.174,.05,0,.34,0,0xf4ecd8)},
- own(g,l,h,w,n){bx(g,l,h,w,0,h/2,0,0xf0b24a);const t=sign(512,256,(x,a,b)=>{x.fillStyle='#fff';x.fillRect(0,0,a,b);x.fillStyle='#26346d';x.textAlign='center';x.textBaseline='middle';let q=90;do{x.font='600 '+q+'px '+face;q-=4}while(x.measureText(n).width>a-40&&q>22);x.fillText(n,a/2,b/2)});const pw=Math.min(l*.86,h*1.7),m=new T.Mesh(new T.PlaneGeometry(pw,pw/2),new T.MeshBasicMaterial({map:t}));m.position.set(0,h/2,w/2+.006);g.add(m);const e=Math.min(.05,l/8);for(const s of[-1,1])bx(g,e,h+.004,w+.004,s*l*.42,h/2,0,0x26346d)},
+ own(g,L0,h0,W0,n){const l=L0*.95,h=h0*.97,w=W0*.95;let q=0;for(const x of n)q=(q*31+x.charCodeAt())%997;const pal=[[0xf0b24a,0xf7c66f],[0x5b8fd6,0x7aa8e6],[0xe07a5f,0xec9680],[0x6fb98f,0x8dcca8],[0xb388c9,0xc6a2d8]][q%5];bx(g,l,h,w,0,h/2,0,pal[(OWN.k=(OWN.k||0)+1)%2]);const t=OWN[n]||(OWN[n]=sign(512,256,(x,a,b)=>{x.fillStyle='#fff';x.fillRect(0,0,a,b);x.fillStyle='#26346d';x.textAlign='center';x.textBaseline='middle';let q=90;do{x.font='600 '+q+'px '+face;q-=4}while(x.measureText(n).width>a-40&&q>22);x.fillText(n,a/2,b/2)}));const pw=Math.min(l*.86,h*1.7),m=new T.Mesh(new T.PlaneGeometry(pw,pw/2),new T.MeshBasicMaterial({map:t}));m.position.set(0,h/2,w/2+.006);g.add(m);const e=Math.min(.05,l/8);for(const s of[-1,1])bx(g,e,h+.004,w+.004,s*l*.42,h/2,0,0x26346d)},
  plant(g){cy(g,.18,.32,0,.16,0,0xc56a43);for(let i=0;i<9;i++){const m=new T.Mesh(new T.SphereGeometry(.15,10,8),mat(i%2?0x3f8f52:0x57a967));m.scale.set(.55,1.5,.55);const a=i*2.4;m.position.set(Math.cos(a)*.1,.52+i*.045,Math.sin(a)*.1);m.rotation.set(Math.sin(a)*.5,0,-Math.cos(a)*.5);m.castShadow=true;g.add(m)}}};
  const live={};let yaw=.62,pitch=.34,ty=yaw,tp=pitch,run=0,vis=true,go=0,cb=null,first=true;
- const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?14.2:12.6):a<1.25?17.5:a<1.6?15.6:14.6;cam.position.set(1.75+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.75,innerWidth>1080?1.55:-.35,0)};
- const kick=()=>{if(!run&&vis){last=performance.now();run=requestAnimationFrame(tick)}};let last=0;
+ const aim=()=>{const a=cam.aspect,d=innerWidth<=1080?(a<1.25?14.2:12.6):a<1.12?17.5*1.12/a:a<1.25?17.5:a<1.6?15.6:14.6;cam.position.set(1.75+Math.sin(yaw)*Math.cos(pitch)*d,.6+Math.sin(pitch)*d,Math.cos(yaw)*Math.cos(pitch)*d);cam.lookAt(1.75,innerWidth>1080?1.55:-.35,0)};
+ const kick=()=>{if(!run&&vis){last=performance.now();run=requestAnimationFrame(tick)}};let last=0,peek=0;
  function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;let busy=false;
   yaw+=(ty-yaw)*Math.min(1,dt*10);pitch+=(tp-pitch)*Math.min(1,dt*10);if(Math.abs(ty-yaw)+Math.abs(tp-pitch)>.001)busy=true;
   for(const id in live){const o=live[id];if(o.wait>0){o.wait-=dt;busy=true;continue}o.g.visible=true;
    const k=calm?1:Math.min(1,dt*7);const p=o.g.position,q=o.t;p.x+=(q.x-p.x)*k;p.z+=(q.z-p.z)*k;const far=Math.hypot(q.x-p.x,q.z-p.z);const yy=q.y+Math.min(1.1,far*.55);p.y+=(yy-p.y)*(calm?1:Math.min(1,dt*9));
    o.g.rotation.y+=(o.r-o.g.rotation.y)*k;if(far+Math.abs(yy-p.y)+Math.abs(o.r-o.g.rotation.y)>.003)busy=true;else{p.set(q.x,q.y,q.z);o.g.rotation.y=o.r;if(o.die){tr.remove(o.g);S.remove(o.g);delete live[id]}}}
   if(go){go+=dt;busy=true;wall.visible=true;mark.visible=false;wall.material.opacity=Math.min(1,go/.5);if(go>.75){const u=go-.75;tr.position.x=-6*u*u;wheels.forEach(w=>w.rotation.z=12*u*u)}if(go>2.15){cb();go=0;busy=false}}
+  if(!go){const o=peek>0?.16:.8;if(peek>0){peek-=dt;busy=true}mark.material.opacity+=(o-mark.material.opacity)*(calm?1:Math.min(1,dt*6));if(Math.abs(o-mark.material.opacity)>.01)busy=true}
   aim();R.render(S,cam);run=0;if(busy)kick()}
  const size=()=>{const b=cv.parentNode.getBoundingClientRect();R.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();kick()};
  const ro=new ResizeObserver(size);ro.observe(cv.parentNode);const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis)kick()});io.observe(cv);
@@ -222,9 +229,9 @@ function scene(){
  view={sync(out){let n=0;
   for(const id in live)if(!out[id]&&!live[id].die){live[id].die=1;live[id].wait=0;live[id].t={x:9.5,y:-.6,z:2.5}}
   for(const id in out){const q=out[id],k=id.split('#')[0];let o=live[id];if(o&&o.die){tr.remove(o.g);o=null}
-   if(!o){const g=new T.Group();(make[k]||make.own)(g,I[k][1],I[k][2],I[k][3],I[k][0]);g.userData.k=k;tr.add(g);g.position.set(calm?q.x+q.l/2:7.6,-.5,calm?0:.6);g.visible=false;o=live[id]={g,wait:calm?0:(first?.5:0)+n++*(first?.09:.05)}}
+   if(!o){const g=new T.Group();{const z=I[k][4]=='Your own'?seen(I[k]):I[k];(make[k]||make.own)(g,z[1],z[2],z[3],z[0])}g.userData.k=k;tr.add(g);g.position.set(calm?q.x+q.l/2:7.6,-.5,calm?0:.6);g.visible=false;o=live[id]={g,wait:calm?0:(first?.5:0)+n++*(first?.09:.05)}}
    o.t={x:q.x+q.l/2,y:q.y,z:q.over?q.z:q.z+q.w/2-W/2};o.r=q.r?Math.PI/2:0}
-  first=false;kick()},
+  if(n&&!first&&!calm)peek=2.6;first=false;kick()},
  leave(f){cb=f;go=.001;ty=.35;tp=.2;kick()}};
  window.dovyReady=()=>!run;
 }
